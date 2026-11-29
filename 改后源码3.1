@@ -146,7 +146,7 @@ void collision_avoidance(float target_x,float target_y)
     float raw_sp_y = vel_track[1] + vel_collision_ENU[1];
     static float last_sp_y = 0.0f;                               
 
-    vel_sp_ENU[1] = 0.8f * last_sp_y + 0.2f * raw_sp_y;         //让y的速度较平滑变化，避免左右摆动
+    vel_sp_ENU[1] = 0.8f * last_sp_y + 0.2f * raw_sp_y;         //滤波：让y的速度较平滑变化，避免左右摆动
     last_sp_y = vel_sp_ENU[1];                                 //获取上一个y速度
 
 
