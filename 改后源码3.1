@@ -113,7 +113,7 @@ void collision_avoidance(float target_x,float target_y)
         if (distance_c>R_inside && distance_c<R_outside){
         F_c =p_R*(R_outside-distance_c);
         if (F_c < 0.2f) {
-        F_c = 0.2f; }
+        F_c = 0.2f; }                                           //始终有斥力：为防止在转弯时x方向速度变太大
         
         }//小幅度抑制移动速度
         
@@ -127,8 +127,8 @@ void collision_avoidance(float target_x,float target_y)
         //距离为 0 时"障碍物在哪个方向"没有意义，跳过除法，避免 0/0 = nan
         if (distance_c > 0.01f)
         {
-            vel_collision[0] = vel_collision[0] - 0.9f*F_c * distance_cx / distance_c;
-            vel_collision[1] = vel_collision[1] - 2.0f*F_c * distance_cy / distance_c;
+            vel_collision[0] = vel_collision[0] - 0.9f*F_c * distance_cx / distance_c;      
+            vel_collision[1] = vel_collision[1] - 2.0f*F_c * distance_cy / distance_c;     //加不同系数从而在避障时y方向获得较大力，x方向受影响较小
         }
         float v_mag =sqrt(vel_collision[0]*vel_collision[0]+vel_collision[1]*vel_collision[1]);
         if(v_mag>vel_collision_max){
@@ -144,10 +144,10 @@ void collision_avoidance(float target_x,float target_y)
 
     vel_sp_ENU[0] = vel_track[0] + vel_collision_ENU[0];
     float raw_sp_y = vel_track[1] + vel_collision_ENU[1];
-    static float last_sp_y = 0.0f;
+    static float last_sp_y = 0.0f;                               
 
-    vel_sp_ENU[1] = 0.8f * last_sp_y + 0.2f * raw_sp_y;
-    last_sp_y = vel_sp_ENU[1];
+    vel_sp_ENU[1] = 0.8f * last_sp_y + 0.2f * raw_sp_y;         //让y的速度较平滑变化，避免左右摆动
+    last_sp_y = vel_sp_ENU[1];                                 //获取上一个y速度
 
 
     float v_ENU =sqrt(vel_sp_ENU[0]*vel_sp_ENU[0]+vel_sp_ENU[1]*vel_sp_ENU[1]);
@@ -158,14 +158,14 @@ void collision_avoidance(float target_x,float target_y)
     }
     if (distance_c < R_outside && fabs(distance_cy) < 0.1f) {
     if (distance_cy >= 0) {
-        vel_sp_ENU[1] += 0.2f; // 往左躲
+        vel_sp_ENU[1] += 0.2f; // 往左躲                  //给y方向一个扰动速度从而打破斥力与引力的平衡
     } else {
         vel_sp_ENU[1] -= 0.2f; // 往右躲
     }
     if (distance_cx > 0 && distance_cx < 1.0f) {
     // 
     if (vel_sp_ENU[0] > -0.1f) {
-        vel_sp_ENU[0] = -0.1f; // 强制后退！
+        vel_sp_ENU[0] = -0.1f; // 强制后退！              //因（不知为啥）x在转弯时速度会变得很大所以用此命令限制
     }
 }
 }//速度限幅
